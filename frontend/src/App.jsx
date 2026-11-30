@@ -4,9 +4,11 @@ import AuthPage from './AuthPage.jsx';
 import CoursesPage from './CoursesPage.jsx';
 import EventsPage from './EventsPage.jsx';
 import AssignmentsPage from './AssignmentsPage.jsx';
+import DashboardPage from './DashboardPage.jsx';
 
 // Each feature adds its page here as it is built.
 const TABS = [
+  { id: 'dashboard', label: 'Dashboard', Component: DashboardPage },
   { id: 'assignments', label: 'Assignments', Component: AssignmentsPage },
   { id: 'courses', label: 'Courses', Component: CoursesPage },
   { id: 'events', label: 'Practices & Work', Component: EventsPage },
