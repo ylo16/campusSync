@@ -60,6 +60,10 @@ Requires Node 20+ and a local MySQL or MariaDB with an empty database and user.
 1. Backend: `cd backend && cp .env.example .env`, fill in the database values, then `npm install && npm run dev` (port 4000).
 2. Frontend: `cd frontend && npm install && npm run dev` (port 3000, proxies `/api` to the backend).
 
+### Viewing the database with MySQL Workbench
+
+MySQL Workbench is the tool used to inspect and manage the data. With Docker Compose running, create a connection in Workbench to host `127.0.0.1`, port `3306`, user `cs`, password `cspass` (or your `.env` value), and open the `campussync` schema. The same works for the hosted MySQL used in deployment: enter its host, port, and user, and turn on SSL.
+
 ## API Overview
 
 All routes except register, login, and health require an `Authorization: Bearer <token>` header.
@@ -73,7 +77,15 @@ All routes except register, login, and health require an `Authorization: Bearer 
 
 ## Deployment
 
-Target: Google Cloud Run (frontend and backend as two services) with Cloud SQL for MySQL. The containers read all settings from environment variables, and the backend connects to Cloud SQL through a Unix socket when `DB_SOCKET_PATH` is set. Deployment status, URL, and challenges are recorded in the Confluence space.
+Deployed to Google Cloud Run as two services (frontend and backend) in project `campussync-516323`, using TiDB Cloud's free MySQL-compatible Starter tier for the database so nothing costs money. Cloud SQL was avoided because it is not free. The database password and JWT secret are stored in Secret Manager and injected as environment variables.
+
+To deploy, open Google Cloud Shell and run:
+
+```
+git clone https://github.com/ylo16/campusSync.git && cd campusSync && bash deploy/deploy.sh
+```
+
+The script enables the APIs, asks for the database password at a hidden prompt, builds both containers with Cloud Build, deploys them, and prints the URL. The frontend's nginx proxies `/api` to the backend service. Deployment URL, results, and challenges are recorded in the Confluence space.
 
 ## Git Workflow
 
