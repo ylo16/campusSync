@@ -1,23 +1,59 @@
 import { useEffect, useState } from 'react';
-import { api } from './api.js';
+import { api, clearToken, getToken } from './api.js';
+import AuthPage from './AuthPage.jsx';
+
+// Each feature adds its page here as it is built.
+const TABS = [];
 
 export default function App() {
-  const [health, setHealth] = useState('checking...');
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(Boolean(getToken()));
+  const [tab, setTab] = useState(TABS.length ? TABS[0].id : 'home');
 
+  // Restore the session from a saved token.
   useEffect(() => {
-    api('/health')
-      .then((h) => setHealth(`API ${h.status}, database ${h.db}`))
-      .catch(() => setHealth('API unreachable'));
+    if (!getToken()) return;
+    api('/auth/me')
+      .then((data) => setUser(data.user))
+      .catch(() => clearToken())
+      .finally(() => setChecking(false));
   }, []);
+
+  function logout() {
+    clearToken();
+    setUser(null);
+  }
+
+  if (checking) return <div className="shell"><p className="muted">Loading...</p></div>;
+  if (!user) return <div className="shell"><AuthPage onAuthed={setUser} /></div>;
+
+  const Active = TABS.find((t) => t.id === tab);
 
   return (
     <div className="shell">
       <header className="topbar">
         <h1>CampusSync</h1>
-        <span className="muted">{health}</span>
+        <span className="muted">
+          {user.email}{' '}
+          <button className="btn small" onClick={logout}>Log out</button>
+        </span>
       </header>
+      {TABS.length > 0 && (
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button key={t.id} className={t.id === tab ? 'active' : ''} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
       <main className="content">
-        <p>One daily dashboard for classes, assignments, and commitments.</p>
+        {Active ? <Active.Component /> : (
+          <div className="card">
+            <h2>Welcome to CampusSync</h2>
+            <p className="muted">You are logged in. Your dashboard will appear here.</p>
+          </div>
+        )}
       </main>
     </div>
   );
