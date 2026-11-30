@@ -11,6 +11,7 @@ app.use('/api/health', require('./routes/health'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/events', require('./routes/events'));
+app.use('/api/assignments', require('./routes/assignments'));
 
 // Unknown API routes and unexpected errors return JSON, never HTML.
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
