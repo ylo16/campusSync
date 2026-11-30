@@ -8,6 +8,8 @@ services:
       MYSQL_DATABASE: campussync
       MYSQL_USER: cs
       MYSQL_PASSWORD: ${DB_PASSWORD:-cspass}
+    ports:
+      - "3306:3306"   # lets MySQL Workbench connect from your computer
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
