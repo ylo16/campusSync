@@ -1,0 +1,66 @@
+:root {
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --ink: #1f2430;
+  --muted: #6b7280;
+  --brand: #3b5bdb;
+  --brand-ink: #ffffff;
+  --danger: #c92a2a;
+  --border: #e3e6ee;
+  --high: #c92a2a;
+  --medium: #e67700;
+  --low: #2b8a3e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+h1, h2, h3 { margin: 0 0 8px; }
+.shell { max-width: 960px; margin: 0 auto; padding: 16px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 8px 0 16px; flex-wrap: wrap;
+}
+.muted { color: var(--muted); font-size: 0.9rem; }
+.content { display: grid; gap: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+}
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.tabs button, button.btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit;
+}
+.tabs button.active, button.btn.primary {
+  background: var(--brand); color: var(--brand-ink); border-color: var(--brand);
+}
+button.btn.danger { color: var(--danger); border-color: var(--danger); }
+button.btn.small { padding: 4px 10px; font-size: 0.85rem; }
+form.grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+input, select {
+  font: inherit; padding: 8px; border: 1px solid var(--border);
+  border-radius: 8px; background: #fff; color: var(--ink);
+}
+.error { color: var(--danger); margin: 8px 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: #fff; flex-wrap: wrap;
+}
+.row .actions { display: flex; gap: 6px; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.75rem; color: #fff; background: var(--muted);
+}
+.badge.high { background: var(--high); }
+.badge.medium { background: var(--medium); }
+.badge.low { background: var(--low); }
+.done .title { text-decoration: line-through; color: var(--muted); }
+.empty { color: var(--muted); font-style: italic; }
+.auth { max-width: 380px; margin: 48px auto; }
