@@ -1,0 +1,43 @@
+# Runs the whole app: docker compose up --build
+# Then open http://localhost:3000
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: campussync
+      MYSQL_USER: cs
+      MYSQL_PASSWORD: ${DB_PASSWORD:-cspass}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: cs
+      DB_PASSWORD: ${DB_PASSWORD:-cspass}
+      DB_NAME: campussync
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:8080"
+
+volumes:
+  db_data:
