@@ -4,19 +4,29 @@ CampusSync is a web app that gives college students one daily dashboard for thei
 
 It does not replace Canvas. It combines deadlines from syllabi, calendars, and commitments like practices, games, jobs, and club duties into one "what do I need to do today and this week" view.
 
-> **Status:** Planning phase. Features below are planned, not yet built. See the Jira board and Confluence space linked below.
+> **Status:** MVP in progress (Sprint 1). Accounts, courses, practices/work events, the assignment tracker, and the daily dashboard are built and tested locally. Docker Compose is set up. Cloud Run deployment is attempted (see Deployment). AI syllabus import, reminders, and the study planner are planned for later sprints.
 
 ## Who It's For
 
 College students who balance coursework with athletics, work, or leadership roles.
 
-## Planned Features
+## Project Status
+
+Built in Sprint 1 (MVP):
+
+- **Accounts:** register, log in, and stay signed in (bcrypt-hashed passwords, JWT sessions). Every query is scoped to the signed-in student.
+- **Courses:** add, edit, and delete classes with meeting days and times.
+- **Practices and work:** weekly or one-time events (practice, game, work, club).
+- **Assignment tracker:** due date and time, priority, estimated hours, complete/incomplete toggle, and filters by course and status.
+- **Daily dashboard:** today's classes and events in time order, assignments due in the next 7 days, and an overdue warning.
+- **Docker Compose:** one command runs the database, backend, and frontend.
+
+Planned for later sprints:
 
 - **AI syllabus import:** upload a syllabus and review the assignments, exams, and due dates AI extracts. Each item shows the syllabus text it came from, uncertain items are flagged, and nothing is saved until you confirm it.
-- **Assignment tracker:** due dates, priorities, and completion status.
-- **Deadline reminders:** email and in-app reminders before assignments and exams are due, with lead times you choose.
-- **Daily dashboard:** today's classes, practices, and everything due in the next 48 hours.
-- **Weekly study planner:** study blocks that work around athletic and work commitments, with crunch-week warnings.
+- **Deadline reminders:** email and in-app reminders before assignments and exams are due.
+- **Weekly study planner:** study blocks that work around athletic and work commitments.
+- **CI/CD:** GitHub Actions to test and deploy on merge.
 
 ## Technology Stack
 
@@ -32,15 +42,78 @@ College students who balance coursework with athletics, work, or leadership role
 
 ## Getting Started
 
-Setup instructions will be added once the MVP is built. The planned flow:
+### Option 1: Docker Compose (recommended)
 
-1. Clone the repository: `git clone https://github.com/ylo16/campusSync.git`
-2. Set up environment variables: `cp .env.example .env`
-3. Start all services: `docker compose up --build`
+Requires Docker Desktop.
+
+1. Clone the repository: `git clone https://github.com/ylo16/campusSync.git && cd campusSync`
+2. Optional: `cp .env.example .env` to change the default passwords and JWT secret.
+3. Start everything: `docker compose up --build`
+4. Open http://localhost:3000 and create an account. The API is also on http://localhost:4000/api/health.
+
+The database tables are created automatically on first start. Data is kept in a Docker volume; `docker compose down -v` wipes it.
+
+### Option 2: Run without Docker
+
+Requires Node 20+ and a local MySQL or MariaDB with an empty database and user.
+
+1. Backend: `cd backend && cp .env.example .env`, fill in the database values, then `npm install && npm run dev` (port 4000).
+2. Frontend: `cd frontend && npm install && npm run dev` (port 3000, proxies `/api` to the backend).
+
+## API Overview
+
+All routes except register, login, and health require an `Authorization: Bearer <token>` header.
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- `GET/POST /api/courses`, `PUT/DELETE /api/courses/:id`
+- `GET/POST /api/events`, `PUT/DELETE /api/events/:id`
+- `GET/POST /api/assignments` (filters: `course_id`, `status`), `PUT/DELETE /api/assignments/:id`, `PATCH /api/assignments/:id/complete`
+- `GET /api/dashboard?now=YYYY-MM-DDTHH:MM`
+- `GET /api/health`
+
+## Deployment
+
+Target: Google Cloud Run (frontend and backend as two services) with Cloud SQL for MySQL. The containers read all settings from environment variables, and the backend connects to Cloud SQL through a Unix socket when `DB_SOCKET_PATH` is set. Deployment status, URL, and challenges are recorded in the Confluence space.
+
+## Git Workflow
+
+No direct pushes to `main`. Each story is built on a feature branch (`feature/story-N-...`), committed in small steps with descriptive messages, and merged through a pull request.
 
 ## AI Tools Used in Development
 
-GitHub Copilot and Claude are the main coding assistants. This section will document specific problems they helped solve (boilerplate, debugging, Dockerfiles, GitHub Actions workflows, tests, and documentation) as the project progresses.
+GitHub Copilot and Claude were used as coding assistants. I described each task, reviewed what they produced, ran it, and fixed what was wrong. Where AI helped most:
+
+- **Boilerplate and structure:** the Express routes, the React pages, and the SQL schema started as AI drafts. I checked every route with curl against a real database and rewrote parts that did not match my design (for example, scoping every query by `user_id`).
+- **Input validation:** the date parser below was AI-generated. I tested it and confirmed it rejects impossible dates like Feb 30, which a plain regex would accept.
+- **Docker and deployment:** AI drafted the Dockerfiles, the Compose healthcheck, and the nginx template that lets one image run locally and on Cloud Run. I could not pull images in my build environment, so I validated the Compose file with `docker compose config` and flagged the full run as untested in the Confluence notes.
+- **Debugging:** AI helped trace a "database not ready" crash on container start, which led to the startup retry loop in `backend/src/schema.js`.
+
+Example 1, AI-generated and then tested (`backend/src/validators.js`):
+
+```js
+function parseDateTime(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})[T ]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(value);
+  if (!match) return null;
+  const [, y, mo, d, h, mi, sec] = match;
+  const check = new Date(`${y}-${mo}-${d}T00:00:00Z`);
+  if (Number.isNaN(check.getTime()) || check.getUTCDate() !== Number(d)) return null;
+  return `${y}-${mo}-${d} ${h}:${mi}:${sec || '00'}`;
+}
+```
+
+Example 2, AI-generated nginx template (`frontend/nginx.conf.template`). Resolving the backend at request time keeps the frontend container from crashing when the backend is not up yet:
+
+```nginx
+location /api/ {
+  resolver ${DNS_RESOLVER} valid=10s;
+  set $backend "${BACKEND_URL}";
+  proxy_pass $backend;
+  proxy_ssl_server_name on;
+}
+```
+
+Example 3, AI-suggested fix after the backend crashed because MySQL was still starting (`backend/src/schema.js`): listen on the port first, then retry creating tables up to 20 times, 3 seconds apart.
 
 ## Project Management and Documentation
 
