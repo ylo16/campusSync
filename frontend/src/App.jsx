@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api, clearToken, getToken } from './api.js';
 import AuthPage from './AuthPage.jsx';
+import CoursesPage from './CoursesPage.jsx';
 
 // Each feature adds its page here as it is built.
-const TABS = [];
+const TABS = [
+  { id: 'courses', label: 'Courses', Component: CoursesPage },
+];
 
 export default function App() {
   const [user, setUser] = useState(null);
