@@ -20,6 +20,11 @@ if (process.env.DB_SOCKET_PATH) {
   delete config.port;
 }
 
+// Hosted MySQL services (such as TiDB Cloud's free tier) require TLS.
+if (process.env.DB_SSL === 'true') {
+  config.ssl = { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+}
+
 const pool = mysql.createPool(config);
 
 module.exports = pool;
