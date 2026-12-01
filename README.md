@@ -4,7 +4,9 @@ CampusSync is a web app that gives college students one daily dashboard for thei
 
 It does not replace Canvas. It combines deadlines from syllabi, calendars, and commitments like practices, games, jobs, and club duties into one "what do I need to do today and this week" view.
 
-> **Status:** MVP in progress (Sprint 1). Accounts, courses, practices/work events, the assignment tracker, and the daily dashboard are built and tested locally. Docker Compose is set up. Cloud Run deployment is attempted (see Deployment). AI syllabus import, reminders, and the study planner are planned for later sprints.
+> **Live app:** https://campussync-frontend-csyqmleykq-uc.a.run.app (API health: https://campussync-backend-csyqmleykq-uc.a.run.app/api/health)
+>
+> **Status:** MVP in progress (Sprint 1). Accounts, courses, practices/work events, the assignment tracker, and the daily dashboard are built and tested locally. Docker Compose is set up. It is deployed to Google Cloud Run (see Deployment). AI syllabus import, reminders, and the study planner are planned for later sprints.
 
 ## Who It's For
 
@@ -85,7 +87,9 @@ To deploy, open Google Cloud Shell and run:
 git clone https://github.com/ylo16/campusSync.git && cd campusSync && bash deploy/deploy.sh
 ```
 
-The script enables the APIs, asks for the database password at a hidden prompt, builds both containers with Cloud Build, deploys them, and prints the URL. The frontend's nginx proxies `/api` to the backend service. Deployment URL, results, and challenges are recorded in the Confluence space.
+The script enables the APIs, asks for the database password at a hidden prompt, builds both containers with Cloud Build, deploys them, and prints the URL. The frontend's nginx proxies `/api` to the backend service. Live URLs: frontend https://campussync-frontend-csyqmleykq-uc.a.run.app and backend https://campussync-backend-csyqmleykq-uc.a.run.app. Results and challenges are recorded in the Confluence space.
+
+Challenges: the first deploy failed with a 403 because a new project's default service account could not read the build's source bucket; the script now grants the needed roles. Cloud SQL was replaced with a free TiDB Cloud cluster to avoid cost. Cloud Run scales to zero, so the first request after idle can take a few seconds.
 
 ## Git Workflow
 
