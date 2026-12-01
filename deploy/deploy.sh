@@ -20,6 +20,15 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 RUN_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 
+# New projects' default service account often lacks the roles source deploys need
+# (this caused a 403 on the build's source bucket the first time).
+echo "Granting build permissions to ${RUN_SA}..."
+for ROLE in roles/cloudbuild.builds.builder roles/storage.objectViewer \
+            roles/artifactregistry.writer roles/logging.logWriter; do
+  gcloud projects add-iam-policy-binding "$PROJECT" \
+    --member="serviceAccount:${RUN_SA}" --role="$ROLE" --condition=None >/dev/null
+done
+
 make_secret() { # name, value
   if gcloud secrets describe "$1" >/dev/null 2>&1; then
     printf '%s' "$2" | gcloud secrets versions add "$1" --data-file=- >/dev/null
