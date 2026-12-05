@@ -74,3 +74,27 @@ jobs:
           done
           docker logs cs
           exit 1
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: [backend-tests, frontend-build, docker-build]
+    # Only on a push to main (a merged pull request), and only once the GCP variables exist.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - name: Deploy with health checks and automatic rollback
+        run: bash deploy/ci-deploy.sh
