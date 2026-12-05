@@ -67,3 +67,8 @@ input, select {
 .card.reminder { border-left: 4px solid #d97706; background: #fffbeb; }
 .card.crunch.over { border-left: 4px solid #dc2626; background: #fef2f2; }
 .card.crunch.heavy { border-left: 4px solid #d97706; background: #fffbeb; }
+.import-row { padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+.import-row.flagged { background: #fffbeb; border-left: 4px solid #d97706; padding-left: 10px; }
+.import-row blockquote { margin: 6px 0 0; font-size: 0.9em; }
+.flag { color: #b45309; font-size: 0.9em; margin-top: 4px; }
+.flag-check { display: block; margin-top: 6px; font-weight: 600; }
