@@ -42,6 +42,29 @@ const statements = [
   )`,
 ];
 
+// Columns added after the first release. CREATE TABLE IF NOT EXISTS will not add them to
+// an existing table, and MySQL 8 has no ADD COLUMN IF NOT EXISTS, so check first.
+const migrations = [
+  ['assignments', 'kind', "ENUM('assignment','exam','quiz','project') NOT NULL DEFAULT 'assignment'"],
+  ['users', 'reminders_enabled', 'TINYINT(1) NOT NULL DEFAULT 1'],
+  ['users', 'reminder_hours', 'INT NOT NULL DEFAULT 24'],
+  ['users', 'exam_reminder_hours', 'INT NOT NULL DEFAULT 72'],
+];
+
+async function addMissingColumns() {
+  for (const [table, column, definition] of migrations) {
+    // eslint-disable-next-line no-await-in-loop
+    const [rows] = await pool.query(
+      'SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+      [table, column],
+    );
+    if (rows.length === 0) {
+      // eslint-disable-next-line no-await-in-loop
+      await pool.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    }
+  }
+}
+
 // The database container may still be starting, so retry for a while.
 async function initSchema(retries = 20, delayMs = 3000) {
   for (let attempt = 1; attempt <= retries; attempt += 1) {
@@ -50,6 +73,7 @@ async function initSchema(retries = 20, delayMs = 3000) {
         // eslint-disable-next-line no-await-in-loop
         await pool.query(sql);
       }
+      await addMissingColumns();
       console.log('Database schema ready');
       return;
     } catch (err) {
