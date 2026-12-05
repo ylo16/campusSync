@@ -1,0 +1,79 @@
+const { validateItems, dateAppearsIn } = require('../src/syllabus');
+
+const today = '2026-09-01';
+const item = (over = {}) => ({
+  title: 'Midterm exam', kind: 'exam', due_date: '2026-10-14', due_time: null,
+  source_text: 'Midterm exam: Wednesday, October 14', confidence: 'high', ...over,
+});
+
+describe('dateAppearsIn', () => {
+  test.each([
+    ['Midterm Oct 14 in class', '2026-10-14'],
+    ['Due 14 October', '2026-10-14'],
+    ['Due 10/14', '2026-10-14'],
+    ['Due 10-14-2026', '2026-10-14'],
+    ['Due 2026-10-14', '2026-10-14'],
+    ['Paper due Sept. 3rd', '2026-09-03'],
+    ['Quiz on March 5', '2026-03-05'],
+  ])('finds the date in "%s"', (text, date) => {
+    expect(dateAppearsIn(text, date)).toBe(true);
+  });
+
+  test.each([
+    ['Midterm Oct 14 in class', '2026-10-15'],
+    ['Due 10/14', '2026-11-14'],
+    ['Week 7 midterm', '2026-10-14'],
+    ['Oct 140', '2026-10-14'],
+  ])('does not match "%s" to %s', (text, date) => {
+    expect(dateAppearsIn(text, date)).toBe(false);
+  });
+});
+
+describe('validateItems', () => {
+  test('a clear, explicit item passes without needing review', () => {
+    const [ok] = validateItems([item()], { today });
+    expect(ok.due_date).toBe('2026-10-14T23:59');
+    expect(ok.needs_review).toBe(false);
+    expect(ok.flags).toEqual(['time_assumed']);
+  });
+
+  test('an explicit time is kept and not flagged', () => {
+    const [ok] = validateItems([item({ due_time: '14:30' })], { today });
+    expect(ok.due_date).toBe('2026-10-14T14:30');
+    expect(ok.flags).toEqual([]);
+  });
+
+  test('missing dates are flagged, never guessed', () => {
+    const [x] = validateItems([item({ due_date: null, source_text: 'Final exam: TBD' })], { today });
+    expect(x.due_date).toBe('');
+    expect(x.flags).toContain('missing_date');
+    expect(x.needs_review).toBe(true);
+  });
+
+  test('impossible dates are flagged', () => {
+    const [x] = validateItems([item({ due_date: '2026-02-30' })], { today });
+    expect(x.flags).toContain('invalid_date');
+    expect(x.needs_review).toBe(true);
+  });
+
+  test('a date that is not in the quoted source text is flagged', () => {
+    const [x] = validateItems([item({ due_date: '2026-10-21' })], { today });
+    expect(x.flags).toContain('date_not_in_source');
+    expect(x.needs_review).toBe(true);
+  });
+
+  test('low confidence, missing source, and out-of-range dates are flagged', () => {
+    const [low] = validateItems([item({ confidence: 'low' })], { today });
+    expect(low.flags).toContain('low_confidence');
+    const [nosrc] = validateItems([item({ source_text: '' })], { today });
+    expect(nosrc.flags).toContain('missing_source');
+    const [far] = validateItems([item({ due_date: '2031-10-14', source_text: 'Oct 14, 2031' })], { today });
+    expect(far.flags).toContain('out_of_range');
+  });
+
+  test('drops entries with no title and fixes unknown kinds', () => {
+    const out = validateItems([item({ title: '  ' }), item({ kind: 'party' }), null], { today });
+    expect(out).toHaveLength(1);
+    expect(out[0].kind).toBe('assignment');
+  });
+});
