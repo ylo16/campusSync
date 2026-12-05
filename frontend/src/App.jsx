@@ -5,6 +5,7 @@ import CoursesPage from './CoursesPage.jsx';
 import EventsPage from './EventsPage.jsx';
 import AssignmentsPage from './AssignmentsPage.jsx';
 import DashboardPage from './DashboardPage.jsx';
+import SettingsPage from './SettingsPage.jsx';
 
 // Each feature adds its page here as it is built.
 const TABS = [
@@ -12,6 +13,7 @@ const TABS = [
   { id: 'assignments', label: 'Assignments', Component: AssignmentsPage },
   { id: 'courses', label: 'Courses', Component: CoursesPage },
   { id: 'events', label: 'Practices & Work', Component: EventsPage },
+  { id: 'settings', label: 'Reminders', Component: SettingsPage },
 ];
 
 export default function App() {

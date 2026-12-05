@@ -33,7 +33,7 @@ router.get('/', async (req, res, next) => {
     ].sort((a, b) => a.start_time.localeCompare(b.start_time));
 
     const [upcoming] = await pool.query(
-      `SELECT a.id, a.title, a.due_date, a.priority, a.estimated_hours, c.name AS course_name
+      `SELECT a.id, a.title, a.due_date, a.priority, a.kind, a.estimated_hours, c.name AS course_name
        FROM assignments a LEFT JOIN courses c ON c.id = a.course_id
        WHERE a.user_id = ? AND a.completed = 0 AND a.due_date >= ? AND a.due_date < DATE_ADD(?, INTERVAL 7 DAY)
        ORDER BY a.due_date ASC`,
@@ -44,6 +44,31 @@ router.get('/', async (req, res, next) => {
       [req.user.id, parsed],
     );
 
+    // Reminders: incomplete work that is not yet overdue but due within the student's lead time.
+    // Exams use their own (usually longer) lead time.
+    const [[settings]] = await pool.query(
+      'SELECT reminders_enabled, reminder_hours, exam_reminder_hours FROM users WHERE id = ?',
+      [req.user.id],
+    );
+    let reminders = [];
+    if (settings.reminders_enabled) {
+      const [due] = await pool.query(
+        `SELECT a.id, a.title, a.due_date, a.kind, c.name AS course_name
+         FROM assignments a LEFT JOIN courses c ON c.id = a.course_id
+         WHERE a.user_id = ? AND a.completed = 0 AND a.due_date >= ?
+           AND a.due_date <= DATE_ADD(?, INTERVAL IF(a.kind = 'exam', ?, ?) HOUR)
+         ORDER BY a.due_date ASC`,
+        [req.user.id, parsed, parsed, settings.exam_reminder_hours, settings.reminder_hours],
+      );
+      reminders = due.map((a) => ({
+        id: a.id,
+        title: a.title,
+        kind: a.kind,
+        course_name: a.course_name,
+        due_date: a.due_date.slice(0, 16).replace(' ', 'T'),
+      }));
+    }
+
     res.json({
       date: today,
       day: dayName,
@@ -53,9 +78,11 @@ router.get('/', async (req, res, next) => {
         title: a.title,
         course_name: a.course_name,
         priority: a.priority,
+        kind: a.kind,
         estimated_hours: a.estimated_hours === null ? null : Number(a.estimated_hours),
         due_date: a.due_date.slice(0, 16).replace(' ', 'T'),
       })),
+      reminders,
       overdue_count: overdue.n,
     });
   } catch (err) { next(err); }

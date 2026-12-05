@@ -7,6 +7,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 const PRIORITIES = ['high', 'medium', 'low'];
+const KINDS = ['assignment', 'exam', 'quiz', 'project'];
 
 const SELECT = `SELECT a.*, c.name AS course_name
   FROM assignments a LEFT JOIN courses c ON c.id = a.course_id`;
@@ -19,6 +20,7 @@ const serialize = (row) => ({
   // 'YYYY-MM-DDTHH:MM' matches what a datetime-local input expects.
   due_date: row.due_date.slice(0, 16).replace(' ', 'T'),
   priority: row.priority,
+  kind: row.kind,
   estimated_hours: row.estimated_hours === null ? null : Number(row.estimated_hours),
   completed: Boolean(row.completed),
 });
@@ -30,6 +32,9 @@ async function parseAssignment(body, userId) {
   if (!due) return { error: 'Enter a valid due date and time' };
   const priority = body.priority || 'medium';
   if (!PRIORITIES.includes(priority)) return { error: 'Priority must be high, medium, or low' };
+
+  const kind = body.kind || 'assignment';
+  if (!KINDS.includes(kind)) return { error: 'Type must be assignment, exam, quiz, or project' };
 
   let hours = null;
   if (body.estimated_hours !== undefined && body.estimated_hours !== null && body.estimated_hours !== '') {
@@ -48,7 +53,7 @@ async function parseAssignment(body, userId) {
     if (rows.length === 0) return { error: 'That course does not exist' };
     courseId = rows[0].id;
   }
-  return { values: { title, due, priority, hours, courseId } };
+  return { values: { title, due, priority, kind, hours, courseId } };
 }
 
 router.get('/', async (req, res, next) => {
@@ -74,8 +79,8 @@ router.post('/', async (req, res, next) => {
     const { error, values } = await parseAssignment(req.body || {}, req.user.id);
     if (error) return res.status(400).json({ error });
     const [result] = await pool.query(
-      'INSERT INTO assignments (user_id, course_id, title, due_date, priority, estimated_hours) VALUES (?, ?, ?, ?, ?, ?)',
-      [req.user.id, values.courseId, values.title, values.due, values.priority, values.hours],
+      'INSERT INTO assignments (user_id, course_id, title, due_date, priority, kind, estimated_hours) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [req.user.id, values.courseId, values.title, values.due, values.priority, values.kind, values.hours],
     );
     const [rows] = await pool.query(`${SELECT} WHERE a.id = ?`, [result.insertId]);
     return res.status(201).json(serialize(rows[0]));
@@ -87,8 +92,8 @@ router.put('/:id', async (req, res, next) => {
     const { error, values } = await parseAssignment(req.body || {}, req.user.id);
     if (error) return res.status(400).json({ error });
     const [result] = await pool.query(
-      'UPDATE assignments SET course_id = ?, title = ?, due_date = ?, priority = ?, estimated_hours = ? WHERE id = ? AND user_id = ?',
-      [values.courseId, values.title, values.due, values.priority, values.hours, req.params.id, req.user.id],
+      'UPDATE assignments SET course_id = ?, title = ?, due_date = ?, priority = ?, kind = ?, estimated_hours = ? WHERE id = ? AND user_id = ?',
+      [values.courseId, values.title, values.due, values.priority, values.kind, values.hours, req.params.id, req.user.id],
     );
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Assignment not found' });
     const [rows] = await pool.query(`${SELECT} WHERE a.id = ?`, [req.params.id]);
