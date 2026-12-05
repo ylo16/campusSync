@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
-const EMPTY = { title: '', course_id: '', due_date: '', priority: 'medium', estimated_hours: '' };
+const EMPTY = { title: '', course_id: '', due_date: '', priority: 'medium', kind: 'assignment', estimated_hours: '' };
 
 export default function AssignmentsPage() {
   const [items, setItems] = useState([]);
@@ -44,6 +44,7 @@ export default function AssignmentsPage() {
       course_id: item.course_id || '',
       due_date: item.due_date,
       priority: item.priority,
+      kind: item.kind,
       estimated_hours: item.estimated_hours ?? '',
     });
   }
@@ -80,6 +81,15 @@ export default function AssignmentsPage() {
             <option value="high">High</option>
             <option value="medium">Medium</option>
             <option value="low">Low</option>
+          </select>
+        </label>
+        <label>
+          Type
+          <select value={form.kind} onChange={set('kind')}>
+            <option value="assignment">Assignment</option>
+            <option value="exam">Exam</option>
+            <option value="quiz">Quiz</option>
+            <option value="project">Project</option>
           </select>
         </label>
         <label>
@@ -126,7 +136,8 @@ export default function AssignmentsPage() {
               />
               <span>
                 <strong className="title">{a.title}</strong>{' '}
-                <span className={`badge ${a.priority}`}>{a.priority}</span>
+                <span className={`badge ${a.priority}`}>{a.priority}</span>{' '}
+                {a.kind !== 'assignment' && <span className="badge">{a.kind}</span>}
                 <div className="muted">
                   {a.course_name || 'No course'} · due {a.due_date.replace('T', ' ')}
                   {a.estimated_hours !== null ? ` · ~${a.estimated_hours}h` : ''}

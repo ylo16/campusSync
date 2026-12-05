@@ -29,6 +29,23 @@ export default function DashboardPage() {
 
   return (
     <div>
+      {data.reminders.length > 0 && (
+        <div className="card reminder" role="status">
+          <h2>Reminders</h2>
+          <ul className="list">
+            {data.reminders.map((r) => (
+              <li className="row" key={r.id}>
+                <span>
+                  <strong>{r.title}</strong> {r.kind !== 'assignment' && <span className="badge">{r.kind}</span>}
+                  <div className="muted">{r.course_name || 'No course'} · due {r.due_date.replace('T', ' ')}</div>
+                </span>
+                <button className="btn small" onClick={() => complete(r.id)}>Mark done</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="card">
         <h2>Today, {data.day} {data.date}</h2>
         {data.schedule.length === 0 ? (

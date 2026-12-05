@@ -64,3 +64,4 @@ input, select {
 .done .title { text-decoration: line-through; color: var(--muted); }
 .empty { color: var(--muted); font-style: italic; }
 .auth { max-width: 380px; margin: 48px auto; }
+.card.reminder { border-left: 4px solid #d97706; background: #fffbeb; }
