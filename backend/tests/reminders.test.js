@@ -57,3 +57,18 @@ describe('dashboard reminders', () => {
     expect(bad.status).toBe(400);
   });
 });
+
+describe('planner endpoint', () => {
+  test('returns a 7-day plan that avoids classes and warns on overload', async () => {
+    const { auth } = await newUser();
+    await auth(request(app).post('/api/courses')).send({ name: 'CS 301', days: ['Mon'], start_time: '08:00', end_time: '12:00' });
+    await add(auth, { title: 'Huge', due_date: '2026-12-01T10:00', estimated_hours: 30 });
+    const res = await auth(request(app).get(`/api/planner?now=${NOW}`));
+    expect(res.status).toBe(200);
+    expect(res.body.days).toHaveLength(7);
+    expect(res.body.days[0].blocks.every((b) => b.start >= '12:00')).toBe(true);
+    expect(res.body.crunch.level).toBe('over');
+    expect((await request(app).get(`/api/planner?now=${NOW}`)).status).toBe(401);
+    expect((await auth(request(app).get('/api/planner?now=bad'))).status).toBe(400);
+  });
+});
