@@ -6,10 +6,12 @@ import EventsPage from './EventsPage.jsx';
 import AssignmentsPage from './AssignmentsPage.jsx';
 import DashboardPage from './DashboardPage.jsx';
 import SettingsPage from './SettingsPage.jsx';
+import PlannerPage from './PlannerPage.jsx';
 
 // Each feature adds its page here as it is built.
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', Component: DashboardPage },
+  { id: 'planner', label: 'Study Plan', Component: PlannerPage },
   { id: 'assignments', label: 'Assignments', Component: AssignmentsPage },
   { id: 'courses', label: 'Courses', Component: CoursesPage },
   { id: 'events', label: 'Practices & Work', Component: EventsPage },
