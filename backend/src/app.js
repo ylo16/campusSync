@@ -16,6 +16,7 @@ app.use('/api/assignments', require('./routes/assignments'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/planner', require('./routes/planner'));
+app.use('/api/import', require('./routes/import'));
 
 // Single-container mode: if a built frontend sits in ./public (the root
 // Dockerfile puts it there), serve it and fall back to index.html for the SPA.
