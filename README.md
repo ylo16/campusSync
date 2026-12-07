@@ -200,3 +200,5 @@ Example 5, AI-suggested fix after the backend crashed because MySQL was still st
 - **Sprint 3: Features and Polish.** AI syllabus import with accuracy checks, in-app reminders, study planner with crunch-week warnings, and polish.
 
 Not built yet (tracked in Jira): emailed reminders sent by a daily scheduled job, and saving or editing individual study blocks.
+
+Last updated: December 2026. Merges to main deploy automatically after tests pass.
