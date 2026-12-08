@@ -13,6 +13,10 @@ FRONTEND_URL=$(gcloud run services describe campussync-frontend --region "$REGIO
 read -r -p "Gmail address that will send the emails: " MAIL_USER
 read -r -s -p "Gmail app password (hidden): " PASS; echo
 PASS=$(printf '%s' "$PASS" | tr -d ' ')
+if [ -z "$PASS" ]; then
+  echo "Nothing was pasted. Nothing was changed. Run the script again and paste the app password with Ctrl+Shift+V (Cmd+V on a Mac), then press Enter."
+  exit 1
+fi
 if gcloud secrets describe campussync-mail-password >/dev/null 2>&1; then
   printf '%s' "$PASS" | gcloud secrets versions add campussync-mail-password --data-file=- >/dev/null
 else
