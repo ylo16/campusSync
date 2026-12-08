@@ -50,6 +50,12 @@ describe('validateItems', () => {
     expect(x.needs_review).toBe(true);
   });
 
+  test('a week-only date is flagged so the student sets the real day', () => {
+    const [x] = validateItems([item({ due_date: '2026-10-14', week_only: true, confidence: 'low' })], { today });
+    expect(x.flags).toContain('week_only');
+    expect(x.needs_review).toBe(true);
+  });
+
   test('impossible dates are flagged', () => {
     const [x] = validateItems([item({ due_date: '2026-02-30' })], { today });
     expect(x.flags).toContain('invalid_date');
