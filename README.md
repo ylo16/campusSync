@@ -78,7 +78,7 @@ Requires Node 20+ and a local MySQL or MariaDB with an empty database and user.
 - `JWT_SECRET`: required in production; the server refuses to start without it.
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`: database connection.
 - `DB_SSL=true`: turns on TLS, required by hosted databases such as TiDB Cloud.
-- `GEMINI_API_KEY`: enables AI syllabus import. Without it the endpoint returns a clear "not set up" message and everything else works. `GEMINI_MODEL` optionally overrides the model (default `gemini-2.5-flash`).
+- `GEMINI_API_KEY`: enables AI syllabus import. Without it the endpoint returns a clear "not set up" message and everything else works. `GEMINI_MODEL` optionally overrides the model (default `gemini-3.5-flash-lite`).
 - `MAIL_USER`, `MAIL_PASSWORD`, `APP_URL`: Gmail sender, its app password, and the site address used in reset links. Without them reset emails are not sent.
 - `PORT`: the port to listen on (4000 locally, 8080 in the root image).
 
