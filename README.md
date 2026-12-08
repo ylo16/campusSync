@@ -25,7 +25,7 @@ Project management: [Jira board](https://lopez16y.atlassian.net/jira/software/pr
 - **Backend:** Node.js 22 and Express
 - **Database:** MySQL (MySQL 8 in Docker Compose and CI, a free TiDB Cloud MySQL-compatible cluster in production), viewed with MySQL Workbench
 - **AI:** Google Gemini API reads the syllabus PDF directly and returns structured JSON
-- **Testing:** Jest and Supertest, 77 backend tests
+- **Testing:** Jest and Supertest, 78 backend tests
 - **Containers:** Docker (root Dockerfile for one container) and Docker Compose (database, backend, frontend)
 - **CI/CD:** GitHub Actions
 - **Hosting:** Google Cloud Run with Secret Manager
@@ -94,7 +94,7 @@ With Docker Compose running, create a connection in MySQL Workbench to host `127
 cd backend && npm install && npm test
 ```
 
-77 tests run against a real MySQL database named `campussync_test` (set `DB_*` variables first). They cover registration and login, ownership rules, validation, filters, the dashboard, reminders, the planner, the syllabus validator, the upload limits, and the confirm step. The AI call is mocked, so tests are free and repeatable. I confirmed the tests catch real bugs by deliberately breaking validation and watching them fail.
+78 tests run against a real MySQL database named `campussync_test` (set `DB_*` variables first). They cover registration and login, ownership rules, validation, filters, the dashboard, reminders, the planner, the syllabus validator, the upload limits, and the confirm step. The AI call is mocked, so tests are free and repeatable. I confirmed the tests catch real bugs by deliberately breaking validation and watching them fail.
 
 ## CI/CD Pipeline
 

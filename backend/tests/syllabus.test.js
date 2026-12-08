@@ -56,6 +56,12 @@ describe('validateItems', () => {
     expect(x.needs_review).toBe(true);
   });
 
+  test('an item with no date gets the missing-date flag, not the week-only one', () => {
+    const [x] = validateItems([item({ due_date: null, week_only: true, source_text: 'Due Friday by 11:59pm' })], { today });
+    expect(x.flags).toContain('missing_date');
+    expect(x.flags).not.toContain('week_only');
+  });
+
   test('impossible dates are flagged', () => {
     const [x] = validateItems([item({ due_date: '2026-02-30' })], { today });
     expect(x.flags).toContain('invalid_date');

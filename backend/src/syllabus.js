@@ -142,7 +142,8 @@ function validateItems(raw, { today }) {
         if (day < addDays(today, -60) || day > addDays(today, 540)) flags.push('out_of_range');
       }
     }
-    if (entry.week_only === true) flags.push('week_only');
+    // A week-only flag says "a date is filled in", so it only applies when one was.
+    if (entry.week_only === true && dueDate) flags.push('week_only');
     if (entry.confidence === 'low') flags.push('low_confidence');
     // time_assumed alone is informational; everything else needs the student's eyes.
     const needsReview = flags.some((f) => f !== 'time_assumed');
