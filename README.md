@@ -25,7 +25,7 @@ Project management: [Jira board](https://lopez16y.atlassian.net/jira/software/pr
 - **Backend:** Node.js 22 and Express
 - **Database:** MySQL (MySQL 8 in Docker Compose and CI, a free TiDB Cloud MySQL-compatible cluster in production), viewed with MySQL Workbench
 - **AI:** Google Gemini API reads the syllabus PDF directly and returns structured JSON
-- **Testing:** Jest and Supertest, 69 backend tests
+- **Testing:** Jest and Supertest, 74 backend tests
 - **Containers:** Docker (root Dockerfile for one container) and Docker Compose (database, backend, frontend)
 - **CI/CD:** GitHub Actions
 - **Hosting:** Google Cloud Run with Secret Manager
@@ -79,6 +79,7 @@ Requires Node 20+ and a local MySQL or MariaDB with an empty database and user.
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`: database connection.
 - `DB_SSL=true`: turns on TLS, required by hosted databases such as TiDB Cloud.
 - `GEMINI_API_KEY`: enables AI syllabus import. Without it the endpoint returns a clear "not set up" message and everything else works. `GEMINI_MODEL` optionally overrides the model (default `gemini-2.5-flash`).
+- `MAIL_USER`, `MAIL_PASSWORD`, `APP_URL`: Gmail sender, its app password, and the site address used in reset links. Without them reset emails are not sent.
 - `PORT`: the port to listen on (4000 locally, 8080 in the root image).
 
 No credentials are committed. Real values live in `.env` files (git-ignored), GitHub repository variables, and Google Secret Manager.
@@ -93,7 +94,7 @@ With Docker Compose running, create a connection in MySQL Workbench to host `127
 cd backend && npm install && npm test
 ```
 
-69 tests run against a real MySQL database named `campussync_test` (set `DB_*` variables first). They cover registration and login, ownership rules, validation, filters, the dashboard, reminders, the planner, the syllabus validator, the upload limits, and the confirm step. The AI call is mocked, so tests are free and repeatable. I confirmed the tests catch real bugs by deliberately breaking validation and watching them fail.
+74 tests run against a real MySQL database named `campussync_test` (set `DB_*` variables first). They cover registration and login, ownership rules, validation, filters, the dashboard, reminders, the planner, the syllabus validator, the upload limits, and the confirm step. The AI call is mocked, so tests are free and repeatable. I confirmed the tests catch real bugs by deliberately breaking validation and watching them fail.
 
 ## CI/CD Pipeline
 
