@@ -3,6 +3,8 @@
 services:
   db:
     image: mysql:8.0
+    # The Node driver cannot do the public-key exchange that MySQL 8 de'fault auth needs over plain TCP.
+    command: --default-authentication-plugin=mysql_native_password
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
       MYSQL_DATABASE: campussync
