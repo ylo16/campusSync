@@ -8,7 +8,7 @@ function localNow() {
 }
 
 const FLAG_TEXT = {
-  week_only: 'The syllabus only gives the week, not the day. The first day of that week is filled in; set the real day.',
+  week_only: 'The syllabus gives a week or a pair of class days, not one exact day. A date is filled in; set the real day.',
   missing_date: 'No clear date in the syllabus. Enter one if you know it.',
   invalid_date: 'The date was not a real calendar date.',
   date_not_in_source: 'This date does not appear in the quoted text. Check it against your syllabus.',

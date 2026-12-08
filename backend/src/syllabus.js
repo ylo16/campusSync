@@ -28,11 +28,12 @@ const SCHEMA = {
 function buildPrompt(today) {
   return `You are extracting graded work and deadlines from a college course syllabus.
 
-Return a JSON array. Include every assignment, quiz, exam, project, paper, and presentation that has or may have a due date. Do not include readings, lectures, office hours, or holidays.
+Return a JSON array. Include every assignment, homework, in-class assignment, quiz, exam, project, paper, and presentation that has or may have a due date, including numbered items such as "Homework 3" that are listed in a weekly schedule. Do not include readings, lectures, office hours, attendance, or holidays.
 
 Rules:
 - Today's date is ${today}. If the syllabus gives no year, use the year that puts the date closest to today.
 - due_date must be YYYY-MM-DD. If the syllabus gives no clear date (for example "TBD", "see Canvas", or only a week number with no calendar), use null. Never guess.
+- If a weekly schedule lists two or more class dates for the week (for example "10/7 & 10/9") and does not say which day the item is due, use the last of those dates, set week_only to true, and set confidence to medium. Put the date text in source_text.
 - Many schedules list only the week a test or assignment falls in ("Week beginning Sept 8", or a test listed between two weeks). In that case set due_date to the first day of that week, set week_only to true, and set confidence to low. If it is unclear which of two weeks the item belongs to, say so in source_text. Set week_only to false when an exact day is written out.
 - due_time is HH:MM in 24-hour time only if the syllabus states a time, otherwise null.
 - kind is exam for midterms and finals, quiz for quizzes, project for projects, papers and presentations, otherwise assignment.
