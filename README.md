@@ -86,7 +86,7 @@ No credentials are committed. Real values live in `.env` files (git-ignored), Gi
 
 ### Viewing the database with MySQL Workbench
 
-With Docker Compose running, create a connection in MySQL Workbench to host `127.0.0.1`, port `3306`, user `cs`, password `cspass` (or your `.env` value), and open the `campussync` schema. For the hosted database, use its host and port with SSL turned on.
+With Docker Compose running, create a connection in MySQL Workbench to host `127.0.0.1`, port `3307`, user `cs`, password `cspass` (or your `.env` value), and open the `campussync` schema. For the hosted database, use its host and port with SSL turned on.
 
 ## Testing
 
