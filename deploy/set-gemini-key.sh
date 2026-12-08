@@ -10,6 +10,11 @@ PROJECT_NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumb
 RUN_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 
 read -r -s -p "Paste your Gemini API key (hidden): " KEY; echo
+KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
+if [ -z "$KEY" ]; then
+  echo "Nothing was pasted. Nothing was changed. Run the script again and paste the key with Ctrl+Shift+V (Cmd+V on a Mac), then press Enter."
+  exit 1
+fi
 if gcloud secrets describe campussync-gemini-key >/dev/null 2>&1; then
   printf '%s' "$KEY" | gcloud secrets versions add campussync-gemini-key --data-file=- >/dev/null
 else
