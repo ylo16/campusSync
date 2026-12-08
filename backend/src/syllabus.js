@@ -141,7 +141,7 @@ function validateItems(raw, { today }) {
   return items;
 }
 
-async function extractSyllabus(pdfBuffer, { apiKey, model = process.env.GEMINI_MODEL || 'gemini-2.5-flash', today }) {
+async function extractSyllabus(pdfBuffer, { apiKey, model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', today }) {
   const raw = await callGemini(pdfBuffer, { apiKey, model, today });
   return validateItems(raw, { today });
 }
