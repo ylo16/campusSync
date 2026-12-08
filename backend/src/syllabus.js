@@ -17,6 +17,7 @@ const SCHEMA = {
       kind: { type: 'STRING', enum: KINDS },
       due_date: { type: 'STRING', nullable: true, description: 'YYYY-MM-DD, or null if the syllabus gives no clear date' },
       due_time: { type: 'STRING', nullable: true, description: 'HH:MM in 24-hour time, or null if no time is given' },
+      week_only: { type: 'BOOLEAN', description: 'true if the syllabus only gives the week (for example "week beginning Sept 8") and not the exact day' },
       source_text: { type: 'STRING', description: 'The exact words from the syllabus this item came from' },
       confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
     },
@@ -32,6 +33,7 @@ Return a JSON array. Include every assignment, quiz, exam, project, paper, and p
 Rules:
 - Today's date is ${today}. If the syllabus gives no year, use the year that puts the date closest to today.
 - due_date must be YYYY-MM-DD. If the syllabus gives no clear date (for example "TBD", "see Canvas", or only a week number with no calendar), use null. Never guess.
+- Many schedules list only the week a test or assignment falls in ("Week beginning Sept 8", or a test listed between two weeks). In that case set due_date to the first day of that week, set week_only to true, and set confidence to low. If it is unclear which of two weeks the item belongs to, say so in source_text. Set week_only to false when an exact day is written out.
 - due_time is HH:MM in 24-hour time only if the syllabus states a time, otherwise null.
 - kind is exam for midterms and finals, quiz for quizzes, project for projects, papers and presentations, otherwise assignment.
 - source_text must be the exact words copied from the syllabus that support the title and date (under 200 characters).
@@ -94,7 +96,7 @@ const addDays = (dateStr, n) => {
 
 /**
  * Turns raw model output into reviewable items. Never throws on bad items: it flags them.
- * flags: missing_date, invalid_date, date_not_in_source, missing_source, low_confidence,
+ * flags: week_only, missing_date, invalid_date, date_not_in_source, missing_source, low_confidence,
  *        out_of_range, time_assumed
  */
 function validateItems(raw, { today }) {
@@ -122,6 +124,7 @@ function validateItems(raw, { today }) {
         if (day < addDays(today, -60) || day > addDays(today, 540)) flags.push('out_of_range');
       }
     }
+    if (entry.week_only === true) flags.push('week_only');
     if (entry.confidence === 'low') flags.push('low_confidence');
     // time_assumed alone is informational; everything else needs the student's eyes.
     const needsReview = flags.some((f) => f !== 'time_assumed');

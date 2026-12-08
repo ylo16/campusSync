@@ -40,9 +40,12 @@ router.post('/syllabus', (req, res, next) => {
   } catch (err) {
     if (err.status) {
       console.error('Gemini error', err.status, err.detail);
-      const message = err.status === 429
+      let message = err.status === 429
         ? 'The AI service is busy right now. Wait a minute and try again.'
         : 'The AI service could not read that file. Try again or add the dates by hand.';
+      if (err.status === 402 || err.status === 401 || err.status === 403) {
+        message = 'AI import is unavailable because of a problem with the server\'s AI account. Add your dates by hand for now.';
+      }
       return res.status(502).json({ error: message });
     }
     if (/JSON|list/.test(err.message)) return res.status(502).json({ error: 'The AI gave an unreadable answer. Try again.' });
