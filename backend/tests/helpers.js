@@ -13,7 +13,7 @@ let counter = 0;
 async function setupDatabase() {
   await initSchema(3, 1000);
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of ['assignments', 'events', 'courses', 'users']) {
+  for (const table of ['password_resets', 'assignments', 'events', 'courses', 'users']) {
     // eslint-disable-next-line no-await-in-loop
     await pool.query(`TRUNCATE TABLE ${table}`);
   }
