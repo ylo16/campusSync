@@ -59,12 +59,12 @@ The Dockerfile in the repository root builds the frontend and the API into one i
 ```
 docker build -t campussync .
 docker run -p 8080:8080 \
-  -e JWT_SECRET=change-me -e DB_HOST=host.docker.internal -e DB_PORT=3306 \
+  -e JWT_SECRET=change-me -e DB_HOST=host.docker.internal -e DB_PORT=3307 \
   -e DB_USER=cs -e DB_PASSWORD=cspass -e DB_NAME=campussync \
   campussync
 ```
 
-Open http://localhost:8080. This image is what CI builds and checks on every pull request. It runs as a non-root user and works the same on macOS, Windows, and Linux.
+For a quick local database, run `docker compose up -d db` first; it is published on port 3307, which is the `DB_PORT` above (use your own database's port otherwise). Open http://localhost:8080. Verified this way on macOS on December 8, 2026. This image is what CI builds and checks on every pull request. It runs as a non-root user and works the same on macOS, Windows, and Linux.
 
 ### Option 3: Without Docker
 
