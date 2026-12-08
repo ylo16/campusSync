@@ -40,7 +40,24 @@ Rules:
 - confidence is high only when the date is written out explicitly next to the item, medium when you combined information from more than one place, and low when you are unsure.`;
 }
 
-async function callGemini(pdfBuffer, { apiKey, model, today }) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Google sometimes answers 503 (high demand) or 429 (rate limit) for a moment. Try up to 3 times.
+async function callGemini(pdfBuffer, options, { attempts = 3, delayMs = Number(process.env.AI_RETRY_DELAY_MS ?? 2000) } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      return await callGeminiOnce(pdfBuffer, options);
+    } catch (err) {
+      const retryable = err.status === 503 || err.status === 429;
+      if (!retryable || attempt >= attempts) throw err;
+      // eslint-disable-next-line no-await-in-loop
+      await sleep(delayMs * attempt);
+    }
+  }
+}
+
+async function callGeminiOnce(pdfBuffer, { apiKey, model, today }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
@@ -119,7 +136,7 @@ function validateItems(raw, { today }) {
       else {
         dueDate = parsed.slice(0, 16).replace(' ', 'T');
         if (!time) flags.push('time_assumed');
-        if (source && !dateAppearsIn(source, rawDate)) flags.push('date_not_in_source');
+        if (source && entry.week_only !== true && !dateAppearsIn(source, rawDate)) flags.push('date_not_in_source');
         const day = dueDate.slice(0, 10);
         if (day < addDays(today, -60) || day > addDays(today, 540)) flags.push('out_of_range');
       }

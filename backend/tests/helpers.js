@@ -2,6 +2,7 @@
 // campussync_test (a MySQL service container in CI, a local one otherwise).
 process.env.DB_NAME = process.env.DB_NAME_TEST || 'campussync_test';
 process.env.JWT_SECRET = 'test-secret';
+process.env.AI_RETRY_DELAY_MS = '0';
 
 const request = require('supertest');
 const app = require('../src/app');

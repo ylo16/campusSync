@@ -83,3 +83,31 @@ describe('validateItems', () => {
     expect(out[0].kind).toBe('assignment');
   });
 });
+
+describe('AI call retries', () => {
+  const { extractSyllabus } = require('../src/syllabus');
+  const okBody = { candidates: [{ content: { parts: [{ text: '[]' }] } }] };
+
+  afterEach(() => { delete global.fetch; });
+
+  test('a temporary 503 is retried and then succeeds', async () => {
+    
+    let calls = 0;
+    global.fetch = jest.fn(async () => {
+      calls += 1;
+      if (calls === 1) return { ok: false, status: 503, text: async () => 'busy' };
+      return { ok: true, json: async () => okBody };
+    });
+    const promise = extractSyllabus(Buffer.from('x'), { apiKey: 'k', today: '2026-10-01' });
+    
+    await expect(promise).resolves.toEqual([]);
+    expect(calls).toBe(2);
+    
+  });
+
+  test('a billing error is not retried', async () => {
+    global.fetch = jest.fn(async () => ({ ok: false, status: 402, text: async () => 'no credits' }));
+    await expect(extractSyllabus(Buffer.from('x'), { apiKey: 'k', today: '2026-10-01' })).rejects.toMatchObject({ status: 402 });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});
