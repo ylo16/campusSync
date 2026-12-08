@@ -50,7 +50,7 @@ Requires Docker Desktop.
 3. `docker compose up --build`
 4. Open http://localhost:3000 and create an account.
 
-Tables are created automatically. Data lives in a Docker volume; `docker compose down -v` wipes it. To enable AI import locally, add `GEMINI_API_KEY=your-key` to `.env` and add it to the backend `environment` in `docker-compose.yml`.
+Verified from a fresh clone on macOS (December 8, 2026): the stack starts, and registering and logging in work. Tables are created automatically. Data lives in a Docker volume; `docker compose down -v` wipes it. To enable AI import locally, add `GEMINI_API_KEY=your-key` to `.env` and add it to the backend `environment` in `docker-compose.yml`.
 
 ### Option 2: One container with `docker run`
 
