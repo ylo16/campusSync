@@ -9,6 +9,22 @@ It does not replace Canvas. It combines deadlines from syllabi and commitments l
 
 Project management: [Jira board](https://lopez16y.atlassian.net/jira/software/projects/MFPD/boards/2/backlog) and [Confluence space](https://lopez16y.atlassian.net/wiki/external/ZmI1MTQyZTJjNDQ1NDUxMDliYjZkZDEwNjEzNGJkNWY) (sprint plans, decisions, reviews, and retrospectives).
 
+## Screenshots
+
+Captured with sample data.
+
+**Daily dashboard:** reminders, today's schedule, and everything due in the next 7 days.
+
+![Daily dashboard](docs/screenshots/dashboard.png)
+
+**Weekly study plan:** study blocks placed around classes and practices, with a heavy-week warning.
+
+![Weekly study plan](docs/screenshots/study-plan.png)
+
+**AI syllabus import:** each item shown next to its source text; uncertain items are highlighted and must be checked before saving.
+
+![Syllabus import review](docs/screenshots/syllabus-import.png)
+
 ## Features
 
 - **Accounts:** register, log in, and stay signed in (bcrypt-hashed passwords, JWT sessions). Every query is scoped to the signed-in student, and tests prove one student cannot see or change another's data.
